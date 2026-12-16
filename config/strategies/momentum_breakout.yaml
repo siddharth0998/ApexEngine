@@ -1,0 +1,25 @@
+# No pattern needed: a close above the 20-day high on strong volume, in an
+# uptrending stock. Simple, and a useful baseline for the pattern strategies.
+
+name: momentum_breakout
+description: Close above the 20-day high on 1.5x volume, uptrend
+
+trend:
+  index_above_sma: 50
+
+setups:
+  chart_patterns: null       # null = off
+  breakout:
+    lookback_bars: 20
+    volume_ratio: 1.5
+
+ranking:                     # no pattern to grade, so its weight goes to RS and volume
+  relative_strength: 0.5
+  volume: 0.35
+  pattern_quality: 0.0
+  candlestick: 0.15
+
+plan:
+  exit: trailing
+  trailing_atr_multiple: 3.0
+  max_hold_bars: 120

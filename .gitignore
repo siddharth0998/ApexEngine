@@ -1,0 +1,18 @@
+# Rust build output
+/target/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.so
+*.egg-info/
+
+# Downloaded and generated data (can always be re-created with backfill/update)
+/data/
+
+# Secrets (Telegram bot token etc. go here later)
+.env
+
+.DS_Store

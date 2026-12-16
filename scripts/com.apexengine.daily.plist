@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd job for `apex daily`: 19:15 and 21:15 on weekdays, in this
+  Mac's local time zone (set for IST). If the Mac is asleep at that time,
+  launchd runs the job when it wakes up.
+
+  Install:    cp scripts/com.apexengine.daily.plist ~/Library/LaunchAgents/
+              launchctl load ~/Library/LaunchAgents/com.apexengine.daily.plist
+  Uninstall:  launchctl unload ~/Library/LaunchAgents/com.apexengine.daily.plist
+              rm ~/Library/LaunchAgents/com.apexengine.daily.plist
+  Logs:       data/logs/apex.log and data/logs/launchd.log
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.apexengine.daily</string>
+  <key>ProgramArguments</key>
+  <array><string>/Users/siddharthpatel/ApexEngine/scripts/apex-daily.sh</string></array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>19</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>21</integer><key>Minute</key><integer>15</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/Users/siddharthpatel/ApexEngine/data/logs/launchd.log</string>
+  <key>StandardErrorPath</key><string>/Users/siddharthpatel/ApexEngine/data/logs/launchd.log</string>
+</dict>
+</plist>

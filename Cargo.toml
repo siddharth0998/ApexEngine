@@ -1,0 +1,20 @@
+# A Cargo "workspace" groups several Rust crates (packages) that are built
+# together and share one `target/` folder and one `Cargo.lock`.
+#
+#   crates/apex-core  – the engine itself. Pure Rust, no Python anywhere.
+#   crates/apex-py    – a thin PyO3 wrapper that exposes apex-core to Python.
+#
+# Splitting them this way means `cargo test` can test the engine without a
+# Python interpreter, and the engine stays reusable (e.g. a Rust CLI later).
+[workspace]
+resolver = "3"
+members = ["crates/apex-core", "crates/apex-py"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+# Optimise release builds harder: slower to compile, faster to run.
+[profile.release]
+lto = "thin"
+codegen-units = 1

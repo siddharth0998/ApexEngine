@@ -1,0 +1,21 @@
+[package]
+name = "apex-py"
+description = "PyO3 bindings that expose apex-core to Python as `apex._engine`"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+# The compiled library must be named exactly like the Python module it
+# defines (`#[pymodule] mod _engine` in src/lib.rs), or Python can't import it.
+name = "_engine"
+# "cdylib" = a C-compatible shared library (.so on macOS/Linux), which is the
+# file format Python loads for native extension modules.
+crate-type = ["cdylib"]
+
+[dependencies]
+apex-core = { path = "../apex-core" }
+numpy = "0.30"
+pyo3 = "0.30.1"
+serde = "1"
+serde_json = "1"

@@ -1,0 +1,153 @@
+# Chart-pattern detection rules. Shared by every strategy.
+#
+# Any key you leave out falls back to the engine's default (see
+# `apex config patterns`). A misspelled key is an error, not ignored.
+# Bars = trading days on the daily timeframe. All % are of price.
+#
+# How detection works (details in crates/apex-core/src/patterns/mod.rs):
+#   1. Swing highs/lows are found and only *used* from the bar they are
+#      confirmed on, so nothing peeks into the future.
+#   2. Each pattern's geometry is checked with the thresholds below.
+#   3. A breakout is the FIRST close above the pattern's line, on volume of
+#      at least `breakout_volume_ratio` x the 20-bar average, while the
+#      pattern is still intact (no undercut of its protective low).
+
+pivots:
+  min_bars: 4              # a swing high is the highest high within 4 bars each side...
+  min_move_pct: 4.0        # ...and price must then fall at least 4% (lows: rise 4%)
+
+breakout_volume_ratio: 1.5 # breakout bar volume >= 1.5x the average of the 20 bars before it
+volume_avg_bars: 20
+lookback_bars: 250         # patterns may start at most ~1 year back
+max_bars_after_pattern: 40 # a breakout must come within 40 bars of the pattern's last point
+near_breakout_pct: 3.0     # "forming" watchlist: close within 3% below the breakout level
+
+# --- Reversal bottoms --------------------------------------------------------
+
+double_bottom:             # "W": two lows at about the same price, breakout above the middle peak
+  enabled: true
+  max_bottom_diff_pct: 4.0     # the two lows within 4% of each other
+  min_rise_pct: 10.0           # middle peak at least 10% above the lows
+  min_width_bars: 10
+  max_width_bars: 150
+  min_prior_decline_pct: 10.0  # needs a real decline into the first low
+
+triple_bottom:             # three lows at about the same price
+  enabled: true
+  max_bottom_diff_pct: 4.0
+  min_rise_pct: 8.0            # both peaks at least 8% above the lows
+  min_spacing_bars: 8
+  max_width_bars: 200
+
+inverse_head_shoulders:    # low, lower low (head), higher low; breakout above the neckline
+  enabled: true
+  min_head_depth_pct: 3.0      # head at least 3% below the shallower shoulder
+  max_shoulder_diff_pct: 6.0   # shoulders within 6% of each other
+  max_time_ratio: 2.5          # one side at most 2.5x as long as the other
+  max_neckline_change_pct: 8.0 # neckline rises/falls at most 8% shoulder to shoulder
+  # (also: no close above the neckline inside the pattern)
+  min_width_bars: 15
+  max_width_bars: 200
+
+# --- Bases / cups ------------------------------------------------------------
+
+cup_handle:                # rounded "U" between two rims, small pullback (handle), breakout above it
+  enabled: true
+  min_depth_pct: 12.0
+  max_depth_pct: 50.0
+  rim_tolerance_pct: 5.0       # left and right rims within 5%
+  min_cup_bars: 30
+  max_cup_bars: 250
+  max_handle_depth_pct: 15.0
+  min_handle_bars: 3
+  max_handle_bars: 40
+  min_roundness: 0.40          # share of the cup's closes in its bottom third (a "V" scores ~0.33)
+  min_prior_rise_pct: 20.0     # a continuation pattern: price rose 20%+ into the left rim
+
+rounding_bottom:           # saucer: long rounded decline and recovery, no handle
+  enabled: true
+  min_depth_pct: 12.0
+  max_depth_pct: 50.0
+  min_bars: 40
+  max_bars: 250
+  min_roundness: 0.45
+
+# --- Lines and ranges --------------------------------------------------------
+
+ascending_triangle:        # flat top + rising lows
+  enabled: true
+  flat_tolerance_pct: 2.5      # tops within 2.5% count as "flat"
+  min_top_touches: 2
+  min_rising_lows: 2
+  min_bars: 15
+  max_bars: 150
+
+symmetrical_triangle:      # falling highs + rising lows, converging (upside breakouts only)
+  enabled: true
+  min_touches: 2
+  min_bars: 15
+  max_bars: 150
+
+falling_wedge:             # highs and lows both falling, highs faster (converging)
+  enabled: true
+  min_touches: 2
+  min_bars: 15
+  max_bars: 150
+
+rectangle:                 # flat top and flat bottom (trading range / flat base)
+  enabled: true
+  flat_tolerance_pct: 2.5
+  min_height_pct: 4.0
+  max_height_pct: 20.0
+  min_bars: 20
+  max_bars: 200
+
+trendline:                 # 3+ falling swing highs on one line; breakout above it
+  enabled: true
+  min_touches: 3
+  min_bars: 30
+  max_bars: 250
+  tolerance_pct: 1.0           # how far a swing high may poke above the line
+
+resistance_zone:           # 3+ swing points clustered at one price; breakout above the zone
+  enabled: true
+  zone_width_pct: 1.5
+  min_touches: 3
+  lookback_bars: 250
+  min_bars_since_touch: 5
+
+# --- Continuation: flags and contractions ------------------------------------
+
+bull_flag:                 # sharp rise (pole), then a short drift down/sideways
+  enabled: true
+  pole_min_rise_pct: 15.0      # pole: +15% within 15 bars
+  pole_max_bars: 15
+  flag_min_bars: 5
+  flag_max_bars: 20
+  max_retrace: 0.5             # the flag gives back at most half the pole
+
+bull_pennant:              # like a flag, but the pause is a small converging triangle
+  enabled: true
+  pole_min_rise_pct: 15.0
+  pole_max_bars: 15
+  flag_min_bars: 5
+  flag_max_bars: 20
+  max_retrace: 0.5
+
+high_tight_flag:           # price ~doubles in under 2 months, then pauses tightly (rare)
+  enabled: true
+  pole_min_rise_pct: 90.0
+  pole_max_bars: 40
+  flag_min_bars: 5
+  flag_max_bars: 25
+  max_retrace: 0.25
+
+vcp:                       # Minervini's volatility contraction: each pullback smaller than the last
+  enabled: true
+  min_contractions: 2
+  min_first_depth_pct: 10.0
+  max_first_depth_pct: 40.0
+  max_final_depth_pct: 10.0
+  max_contraction_ratio: 0.8   # each pullback at most 0.8x the one before
+  max_high_spread_pct: 15.0    # contraction highs within 15% of the base's top
+  require_volume_dryup: true   # less volume in the last pullback than the first

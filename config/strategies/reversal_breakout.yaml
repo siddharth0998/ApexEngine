@@ -1,0 +1,27 @@
+# Breakouts from REVERSAL patterns: bottoms that end a decline. A stock
+# turning up usually hasn't got SMA50 > SMA200 yet, so the trend filter here
+# only asks for close > SMA50 (plus a healthy market).
+
+name: reversal_breakout
+description: Double/triple bottoms, inverse H&S, wedges, trendline breaks
+
+trend:
+  close_above_sma: 50
+  require_fast_above_slow: false
+  max_pct_below_high: null
+  index_above_sma: 50
+
+setups:
+  chart_patterns:
+    - double_bottom
+    - triple_bottom
+    - inverse_head_shoulders
+    - falling_wedge
+    - rounding_bottom
+    - symmetrical_triangle
+    - trendline_breakout
+
+plan:
+  exit: trailing
+  trailing_atr_multiple: 3.0
+  max_hold_bars: 120

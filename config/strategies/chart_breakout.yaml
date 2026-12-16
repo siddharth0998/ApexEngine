@@ -1,0 +1,43 @@
+# MAIN STRATEGY: a breakout from any of the 15 chart patterns, in a stock
+# that is in an uptrend, while the overall market is healthy.
+#
+# Chosen on 2015-2021 data and checked on 2022-2026 (see docs/SPEC.md,
+# "Calibration"). Any key left out uses the engine default (`apex config strategy`).
+
+name: chart_breakout
+description: Any chart-pattern breakout, uptrending stock, healthy market
+
+tradability:               # layer 1: can we actually trade it?
+  min_avg_traded_value: 100000000  # ≥ ₹10 crore traded per day (20-day average)
+  avg_value_bars: 20
+  min_price: 50
+  skip_circuit_locked: true      # high == low: stuck at the circuit limit
+
+trend:                     # layer 2: is the stock (and market) in an uptrend?
+  close_above_sma: 50
+  require_fast_above_slow: true  # SMA50 > SMA200
+  fast_sma: 50
+  slow_sma: 200
+  max_pct_below_high: 25.0       # within 25% of its 52-week high
+  high_lookback_bars: 252
+  index_above_sma: 50            # Nifty 500 above its own 50-day SMA
+
+setups:                    # layer 3: what triggers a signal
+  chart_patterns: []             # [] = all enabled patterns in config/patterns.yaml
+
+ranking:                   # layer 4: score 0..100 (weights are relative)
+  relative_strength: 0.35        # vs the Nifty 500 over ~3 and ~6 months
+  volume: 0.20                   # breakout volume vs average
+  pattern_quality: 0.35          # how textbook the pattern is
+  candlestick: 0.10              # a bullish candle on the breakout bar
+
+plan:                      # layer 5: stop and exit
+  stop: structure                # just below the pattern's protective low...
+  stop_buffer_pct: 0.5
+  max_risk_pct: 10.0             # ...unless that's > 10% away: then 2 x ATR
+  atr_bars: 14
+  atr_multiple: 2.0
+  exit: trailing                 # no fixed target: trail 3 x ATR below the highest close
+  trailing_atr_multiple: 3.0
+  target_r: 2.0                  # only used with `exit: target`
+  max_hold_bars: 120

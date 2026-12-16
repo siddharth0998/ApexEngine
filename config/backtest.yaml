@@ -1,0 +1,25 @@
+# Backtest settings. Dates are in IST. Keys left out use the engine defaults
+# (`apex config backtest`).
+
+# Only take signals from this date on (null = from the first bar).
+start_date: null
+# Trades entered before this date count as "train", from it on as "test".
+# Rules were tuned on train only; trust the test numbers more.
+split_date: "2022-01-01"
+
+costs:                     # Indian equity delivery, % of traded value
+  brokerage_pct: 0.0       # most discount brokers charge ₹0 for delivery...
+  brokerage_max: 20.0      # ...or a ₹20 cap per order
+  stt_pct: 0.1             # Securities Transaction Tax, buy AND sell
+  exchange_pct: 0.00297    # NSE transaction charge
+  sebi_pct: 0.0001         # SEBI turnover fee
+  stamp_pct: 0.015         # stamp duty, buy only
+  gst_pct: 18.0            # GST on brokerage + exchange + SEBI fees
+  slippage_pct: 0.1        # assumed price slippage per fill
+  typical_order_value: 100000
+
+portfolio:                 # the model account used for CAGR / drawdown
+  initial_capital: 1000000 # ₹10 lakh
+  risk_per_trade_pct: 1.0  # lose at most 1% of equity if the stop is hit
+  max_positions: 10
+  max_position_pct: 20.0   # no position bigger than 20% of equity

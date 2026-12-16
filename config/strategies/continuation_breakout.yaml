@@ -1,0 +1,28 @@
+# Breakouts from CONTINUATION patterns only: bases that form during an
+# uptrend (Minervini / O'Neil style). Same filters and exits as
+# chart_breakout. Keys left out use the engine defaults.
+
+name: continuation_breakout
+description: Cup & handle, VCP, flags, ascending triangles, ranges in an uptrend
+
+trend:
+  close_above_sma: 50
+  require_fast_above_slow: true
+  max_pct_below_high: 25.0
+  index_above_sma: 50
+
+setups:
+  chart_patterns:
+    - cup_handle
+    - vcp
+    - bull_flag
+    - bull_pennant
+    - high_tight_flag
+    - ascending_triangle
+    - rectangle
+    - resistance_breakout
+
+plan:
+  exit: trailing
+  trailing_atr_multiple: 3.0
+  max_hold_bars: 120

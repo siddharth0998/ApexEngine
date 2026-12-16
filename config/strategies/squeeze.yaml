@@ -1,0 +1,28 @@
+# Volatility squeeze: Bollinger Bands at their narrowest in ~6 months, then
+# a close above the upper band. Few signals; weak in the 2022-2026 test.
+
+name: squeeze
+description: Bollinger squeeze then a close above the upper band
+
+trend:
+  index_above_sma: 50
+
+setups:
+  chart_patterns: null
+  squeeze:
+    bb_bars: 20
+    bb_k: 2.0
+    lookback_bars: 120         # band width within 10% of its 120-bar low
+    width_margin_pct: 10.0
+    volume_ratio: 1.2
+
+ranking:
+  relative_strength: 0.5
+  volume: 0.35
+  pattern_quality: 0.0
+  candlestick: 0.15
+
+plan:
+  exit: trailing
+  trailing_atr_multiple: 3.0
+  max_hold_bars: 120

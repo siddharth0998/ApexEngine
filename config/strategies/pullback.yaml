@@ -1,0 +1,31 @@
+# Buy the dip in an uptrend: price pulled back to its 20-day EMA, RSI
+# cooled off to 40-65, and today closes above yesterday's high.
+
+name: pullback
+description: Bounce off the 20-day EMA in an uptrend
+
+trend:
+  index_above_sma: 50
+
+setups:
+  chart_patterns: null
+  pullback:
+    ema_bars: 20
+    touch_tolerance_pct: 1.0   # low came within 1% of the EMA...
+    touch_within_bars: 3       # ...in the last 3 bars
+    rsi_bars: 14
+    rsi_min: 40
+    rsi_max: 65
+
+ranking:
+  relative_strength: 0.6
+  volume: 0.2
+  pattern_quality: 0.0
+  candlestick: 0.2
+
+plan:
+  stop: atr                    # no pattern low; 2 x ATR below the entry
+  atr_multiple: 2.0
+  exit: trailing
+  trailing_atr_multiple: 3.0
+  max_hold_bars: 120
